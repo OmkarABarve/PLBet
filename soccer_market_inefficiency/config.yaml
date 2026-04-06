@@ -1,0 +1,56 @@
+# ============================================================
+# Soccer Market Inefficiency Detection — Configuration
+# ============================================================
+
+data:
+  unified_csv: "../unified.csv"
+  processed_dir: "data/processed"
+  live_dir: "data/live"
+  model_artifact_dir: "data/processed"
+
+seasons:
+  all: ["1920", "2021", "2122", "2223", "2324", "2425", "2526"]
+  train_start: "1920"
+  walk_forward_start: "2223"   # first season used as validation fold
+
+features:
+  rolling_window: 5
+  min_matches_required: 5      # drop rows where team has < N prior matches
+
+elo:
+  k_factor: 20
+  initial_rating: 1500
+  home_advantage: 50
+
+model:
+  xgboost:
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_weight: 5
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    eval_metric: "logloss"
+    use_label_encoder: false
+  logistic:
+    C: 1.0
+    max_iter: 1000
+
+calibration:
+  method: "isotonic"
+  n_bins: 10
+
+uncertainty:
+  method: "bootstrap"
+  n_bootstrap: 200
+  confidence_level: 0.90       # yields 5th and 95th percentiles
+
+signal:
+  min_edge_threshold: 0.03
+  max_bets_per_week: 2
+
+backtest:
+  stake: 1.0                   # flat stake per bet (units)
+  initial_bankroll: 100.0
